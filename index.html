@@ -126,7 +126,7 @@ h1 .v{color:var(--violet)}
 /* ---------- mastery map ---------- */
 .mapwrap{background:var(--paper-hi);border:var(--bd) solid var(--ink);box-shadow:var(--sh);padding:14px}
 .map{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}
-@media (max-width:560px){.map{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:560px){.map{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}}
 .tile{aspect-ratio:1;max-width:100%;border:2px solid var(--ink);background:var(--paper);display:grid;place-items:center;
   font-family:var(--f-label);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;padding:0}
 .tile[data-l="1"]{background:var(--violet-lt)}

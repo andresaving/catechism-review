@@ -81,7 +81,7 @@ h1 .v{color:var(--violet)}
 .stat:nth-child(2){transform:rotate(.8deg)}
 .sndbox{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
 .songnow{background:none;border:0;padding:4px 2px;font-size:12px;font-weight:700;color:var(--violet);text-decoration:underline;text-underline-offset:3px}
-.mute{background:var(--paper);border:2px solid var(--ink);padding:6px 12px;font-size:11px;letter-spacing:.18em;font-weight:600;text-transform:uppercase;box-shadow:var(--sh-sm)}
+.mute{background:var(--paper);border:2px solid var(--ink);padding:6px 12px;min-height:44px;font-size:11px;letter-spacing:.18em;font-weight:600;text-transform:uppercase;box-shadow:var(--sh-sm)}
 
 /* ---------- section headings ---------- */
 .sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -91,7 +91,7 @@ h1 .v{color:var(--violet)}
 
 /* ---------- chapter chips ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--paper-hi);border:2px solid var(--ink);padding:7px 11px 6px;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+.chip{background:var(--paper-hi);border:2px solid var(--ink);padding:7px 11px 6px;min-height:44px;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
   box-shadow:var(--sh-sm);transition:transform .15s var(--snap)}
 .chip small{font-weight:400;letter-spacing:.04em;color:var(--ink-soft);margin-left:4px;font-variant-numeric:tabular-nums}
 .chip[aria-pressed="true"]{background:var(--violet);color:var(--paper-hi);transform:rotate(-1.2deg) translateY(-2px)}
@@ -126,7 +126,7 @@ h1 .v{color:var(--violet)}
 /* ---------- mastery map ---------- */
 .mapwrap{background:var(--paper-hi);border:var(--bd) solid var(--ink);box-shadow:var(--sh);padding:14px}
 .map{display:grid;grid-template-columns:repeat(14,1fr);gap:5px}
-@media (max-width:560px){.map{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:560px){.map{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}}
 .tile{aspect-ratio:1;min-height:2.4em;max-width:100%;border:2px solid var(--ink);background:var(--paper);display:grid;align-items:center;justify-items:center;place-items:center;
   font-family:var(--f-label);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;padding:0}
 .tile[data-l="1"]{background:var(--violet-lt)}
@@ -139,7 +139,7 @@ h1 .v{color:var(--violet)}
 
 /* ---------- game shell ---------- */
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.back{background:var(--paper-hi);border:2px solid var(--ink);padding:7px 12px;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;box-shadow:var(--sh-sm)}
+.back{background:var(--paper-hi);border:2px solid var(--ink);padding:7px 12px;min-height:44px;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;box-shadow:var(--sh-sm)}
 .gtitle{font-family:var(--f-display);font-size:34px;line-height:1;letter-spacing:.03em;margin:0}
 .pips{display:flex;gap:5px;margin-left:auto}
 .pip{width:16px;height:16px;border:2px solid var(--ink);background:var(--paper-hi);transform:rotate(45deg)}
@@ -241,7 +241,7 @@ h1 .v{color:var(--violet)}
 .maxval{font-family:var(--f-display);font-size:44px;line-height:.9;color:var(--violet);font-variant-numeric:tabular-nums;min-width:2.2ch}
 .maxwhere{font-family:var(--f-body);font-size:17px;color:var(--ink-soft)}
 .maxrow{display:flex;align-items:center;gap:10px}
-.nudge{flex:none;width:40px;height:40px;border:var(--bd) solid var(--ink);background:var(--yellow);font-family:var(--f-display);font-size:26px;line-height:1;box-shadow:var(--sh-sm);padding:0}
+.nudge{flex:none;width:44px;height:44px;border:var(--bd) solid var(--ink);background:var(--yellow);font-family:var(--f-display);font-size:26px;line-height:1;box-shadow:var(--sh-sm);padding:0}
 .nudge:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 #maxq{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:16px;border:var(--bd) solid var(--ink);margin:0;
   background:linear-gradient(90deg,var(--violet) 0 var(--p,100%),var(--paper) var(--p,100%) 100%)}
@@ -334,7 +334,7 @@ h1 .v{color:var(--violet)}
 .built .piece.ghost{visibility:hidden}
 .duelfs .qpanel{padding:10px 14px} .duelfs .qtext{font-size:20px;font-size:clamp(18px,2.6vh,24px)}
 .duelfs .dhead{align-items:center;gap:10px} .duelfs .dvs{font-family:var(--f-display);font-size:26px;margin-left:auto}
-.dquit{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:none;border:2px solid var(--ink);padding:4px 8px}
+.dquit{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:none;border:2px solid var(--ink);padding:4px 8px;min-height:44px;min-width:44px}
 .dfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .dfoot .msg{margin:0}
 .noscroll,.noscroll body{overflow:hidden}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
