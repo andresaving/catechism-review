@@ -450,6 +450,84 @@ h1 .v{color:var(--violet)}
   .modal.tx-close{animation:tx-fade-out .2s ease-out forwards!important}
 }
 
+/* ---------- motion layer: launch splash, comic panel wipes, end-card slam, answer pops ----------
+   Purpose: the app used to cut. Rare moments (launch, entering a game, the result) get a comic beat;
+   per-answer pops stay small and quick. transform/opacity only. Reduced motion: JS skips the wipe and
+   the splash just fades; the global rule below already kills the CSS keyframes. */
+:root{--ease-in-out:cubic-bezier(.77,0,.175,1); --red:#e0452f}
+.intro{position:fixed;inset:0;z-index:90;overflow:hidden;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(rgba(17,16,13,.22) 1.1px,transparent 1.6px) 0 0/10px 10px,
+    radial-gradient(120% 90% at 50% 42%,#b3c1db 0%,var(--steel) 55%,var(--steel-dk) 125%);
+  -webkit-user-select:none;user-select:none}
+.intro .rays{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;
+  background:repeating-conic-gradient(rgba(248,245,235,.20) 0deg 5deg,transparent 5deg 15deg);
+  animation:i-rays .5s var(--ease-out) backwards, i-spin 24s linear infinite}
+.intro .stage{position:relative;width:min(78vmin,560px);aspect-ratio:1;display:grid;place-items:center}
+.intro .star{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(10px 10px 0 var(--ink));
+  animation:i-star .5s var(--ease-out) .12s backwards}
+.intro .iw{position:relative;font-family:var(--f-display);color:var(--yellow);line-height:.86;letter-spacing:.02em;
+  font-size:min(24vmin,172px);-webkit-text-stroke:min(1.3vmin,9px) var(--ink);paint-order:stroke fill;
+  text-shadow:min(1.2vmin,8px) min(1.2vmin,8px) 0 var(--ink)}
+.intro .words{position:relative;display:flex;flex-direction:column;align-items:center;transform:rotate(-8deg)}
+.intro .w1{animation:i-slam .32s var(--ease-out) .42s backwards}
+.intro .w2{animation:i-slam .32s var(--ease-out) .62s backwards;margin-left:.3em}
+.intro .stage.hit{animation:i-quake .28s linear .7s}
+.intro .tag{position:absolute;left:50%;bottom:9vmin;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;
+  font-family:var(--f-display);font-size:min(5.4vmin,36px);letter-spacing:.06em;background:var(--paper-hi);
+  border:var(--bd) solid var(--ink);box-shadow:var(--sh);padding:.25em .7em .05em;animation:i-tag .4s var(--ease-out) 1s backwards}
+.intro .tap{position:absolute;left:0;right:0;bottom:3.4vmin;text-align:center;font-family:var(--f-label);font-weight:600;
+  font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--paper-hi);opacity:.85;animation:tx-fade .4s ease 1.5s backwards}
+.intro.out{pointer-events:none;animation:i-out .5s var(--ease-in-out) forwards}
+.intro.out .stage{animation:i-through .42s var(--ease-out) forwards}
+@keyframes i-rays{from{opacity:0;transform:scale(1.15)}}
+@keyframes i-spin{to{rotate:360deg}}
+@keyframes i-star{0%{opacity:0;transform:scale(.92) rotate(-30deg)}60%{opacity:1;transform:scale(1.06) rotate(4deg)}100%{transform:none}}
+@keyframes i-slam{0%{opacity:0;transform:scale(1.9)}70%{opacity:1;transform:scale(.96)}100%{transform:none}}
+@keyframes i-quake{0%,100%{translate:0 0}20%{translate:-7px 4px}40%{translate:6px -5px}60%{translate:-4px 3px}80%{translate:3px -2px}}
+@keyframes i-tag{from{opacity:0;transform:translateX(-50%) translateY(24px) rotate(-2deg)}}
+@keyframes i-out{to{transform:translateY(-102%)}}
+@keyframes i-through{to{opacity:0;transform:scale(1.25)}}
+
+/* panel wipe: two slanted comic panels sweep across, the screen swaps while they cover it */
+.wipe{position:fixed;inset:0;z-index:80;overflow:hidden;display:grid;place-items:center;touch-action:none}
+.wipe .wp{position:absolute;top:-12%;bottom:-12%;left:-35%;right:-35%;border-inline:7px solid var(--ink);transform:translateX(-140%) skewX(-14deg)}
+.wipe .wp.a{background:var(--violet)}
+.wipe .wp.b{background:radial-gradient(rgba(17,16,13,.16) 1.2px,transparent 1.7px) 0 0/9px 9px,var(--yellow)}
+.wipe .wt{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0}
+.wipe .wt .gico{width:min(16vmin,110px);height:min(16vmin,110px);background:var(--paper-hi);border:var(--bd) solid var(--ink);border-radius:50%;
+  padding:min(3vmin,20px);box-shadow:var(--sh);stroke:var(--ink)}
+.wipe .wt b{font-family:var(--f-display);font-weight:400;font-size:min(13vmin,96px);line-height:.9;color:var(--ink);text-align:center;
+  text-shadow:4px 4px 0 var(--paper-hi),8px 8px 0 var(--magenta);transform:rotate(-3deg);padding:0 16px}
+.wipe .wt small{font-family:var(--f-label);font-weight:600;font-size:15px;letter-spacing:.3em;text-transform:uppercase;background:var(--ink);color:var(--yellow);padding:4px 12px}
+
+/* end card: drops in like a slammed panel, the word stamps, rays turn behind it */
+.end.slam{animation:e-drop .42s var(--ease-out) backwards;overflow:hidden}
+.end.slam::before{content:"";position:absolute;left:50%;top:22%;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:0;pointer-events:none;
+  background:repeating-conic-gradient(rgba(242,207,29,.28) 0deg 6deg,transparent 6deg 18deg);animation:tx-fade .5s ease .2s backwards, i-spin 30s linear infinite}
+.end.slam>*{position:relative;z-index:1}
+.end.slam .pow{animation:e-stamp .34s var(--ease-out) .16s backwards}
+.end.slam .bigscore{animation:e-score .3s var(--ease-out) .38s backwards}
+.end.slam .endline,.end.slam .actions{animation:tx-up .26s var(--ease-out) .5s backwards}
+@keyframes e-drop{0%{opacity:0;transform:translateY(-40px) rotate(-2deg)}70%{opacity:1;transform:translateY(4px) rotate(.4deg)}100%{transform:none}}
+@keyframes e-stamp{0%{opacity:0;transform:scale(1.8) rotate(-12deg)}70%{opacity:1;transform:scale(.95) rotate(-3deg)}100%{transform:rotate(-4deg)}}
+@keyframes e-score{0%{opacity:0;transform:translateY(12px) rotate(1.5deg) scale(.92)}100%{transform:rotate(1.5deg)}}
+
+/* answer pop: a small comic word by the top bar, never over the question */
+.zap{position:fixed;z-index:70;right:max(18px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));pointer-events:none;
+  font-family:var(--f-display);font-size:34px;line-height:1;padding:8px 16px 4px;border:var(--bd) solid var(--ink);box-shadow:var(--sh-sm);
+  animation:z-pop .7s var(--ease-out) forwards}
+.zap.ok{background:var(--yellow);color:var(--ink)}
+.zap.no{background:var(--paper-hi);color:var(--bad)}
+.zap.combo{background:var(--magenta);color:var(--paper-hi);font-size:40px}
+@keyframes z-pop{0%{opacity:0;transform:translateY(-10px) scale(.9) rotate(var(--r,-6deg))}18%{opacity:1;transform:scale(1.06) rotate(var(--r,-6deg))}
+  30%{transform:scale(1) rotate(var(--r,-6deg))}75%{opacity:1}100%{opacity:0;transform:translateY(-8px) rotate(var(--r,-6deg))}}
+@media (prefers-reduced-motion:reduce){
+  .intro .tag{transform:translateX(-50%) rotate(-2deg)}
+  .intro.out{animation:tx-fade-out .3s ease-out forwards!important}
+  .zap{animation:z-fade .7s ease-out forwards!important}
+  @keyframes z-fade{0%{opacity:0}20%,75%{opacity:1}100%{opacity:0}}
+}
+
 /* ---------- home v2: one calm screen ---------- */
 .top2{display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:relative}
 .top2 h1{font-family:var(--f-display);font-weight:400;font-size:40px;letter-spacing:.02em;line-height:1;margin:0}
@@ -880,6 +958,74 @@ function txStage(el){
   el.replaceChildren=function(){ rc.apply(this,arguments); if(G&&G.quick) tx(this.children,"fade"); else tx(this.children,"up",40); };
   return el;
 }
+/* ---------- motion layer (see the CSS block of the same name) ---------- */
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function anim(el, frames, ms, ease, delay){ // WAAPI with a timer fallback, so a step never hangs
+  return new Promise(res=>{ let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
+    try{ const a=el.animate(frames,{duration:ms,easing:ease,delay:delay||0,fill:"forwards"}); a.onfinish=fin; }catch(e){ fin(); }
+    setTimeout(fin,(delay||0)+ms+120); });
+}
+const EO="cubic-bezier(.23,1,.32,1)", EIO="cubic-bezier(.77,0,.175,1)";
+/* comic burst outline like the app icon: uneven spikes */
+function starSVG(fill){
+  const R=[49,31,46,29,50,32,44,28,48,30,47,31,50,29,45,32,43,30], n=R.length, pts=[];
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2-Math.PI/2+(i%2?.06:0); pts.push((50+Math.cos(a)*R[i]).toFixed(1)+","+(50+Math.sin(a)*R[i]).toFixed(1)); }
+  const s=document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 100 100"); s.setAttribute("class","star"); s.setAttribute("aria-hidden","true");
+  s.innerHTML=`<polygon points="${pts.join(" ")}" fill="${fill}" stroke="#11100d" stroke-width="2.6" stroke-linejoin="round"/>`; return s;
+}
+/* launch splash: once per app session, tap anywhere to skip */
+function intro(){
+  let seen=false; try{ seen=sessionStorage.getItem("ck-intro")==="1"; sessionStorage.setItem("ck-intro","1"); }catch(e){}
+  if(seen) return;
+  const st=$("div",{class:"stage hit"}, starSVG("var(--red)"), $("div",{class:"words"},$("span",{class:"iw w1"},"Cate"),$("span",{class:"iw w2"},"Kids")));
+  const el=$("div",{class:"intro",role:"button","aria-label":"CateKids. Tap to start."},
+    $("div",{class:"rays"}), st, $("div",{class:"tag"},CAT.short||CAT.name), $("div",{class:"tap"},"Tap to start"));
+  document.body.append(el); document.documentElement.classList.add("noscroll");
+  let gone=false;
+  const go=()=>{ if(gone) return; gone=true; clearTimeout(auto);
+    el.classList.add("out"); tx(app.children,"up",45);
+    setTimeout(()=>{ el.remove(); document.documentElement.classList.remove("noscroll"); }, RM()?320:520); };
+  const auto=setTimeout(go, RM()?1400:2600);
+  el.addEventListener("click",()=>{ tone([523,784],"square",.05); go(); });
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "||e.key==="Escape") go(); });
+}
+/* panel wipe: cover, swap, reveal. dir 1 sweeps left-to-right (going in), -1 right-to-left (going back) */
+let WIPING=false;
+function wipe(swap, o){
+  o=o||{};
+  if(WIPING) return;
+  if(RM()||!Element.prototype.animate){ swap(); return; }
+  WIPING=true;
+  const d=o.dir===-1?-1:1, A=$("div",{class:"wp a"}), B=$("div",{class:"wp b"});
+  const T=o.title ? $("div",{class:"wt"}, o.id?icon(o.id):null, $("b",{},o.title), o.kicker?$("small",{},o.kicker):null) : null;
+  const w=$("div",{class:"wipe","aria-hidden":"true"}, A, B, T);
+  document.body.append(w);
+  const off=x=>`translateX(${x}%) skewX(-14deg)`;
+  const inMs=o.title?300:240, hold=o.title?520:40, outMs=o.title?340:280;
+  Promise.all([
+    anim(A,[{transform:off(-140*d)},{transform:off(0)}],inMs,EIO),
+    anim(B,[{transform:off(-140*d)},{transform:off(0)}],inMs,EIO,50)
+  ]).then(()=>{
+    try{ swap(); }catch(e){ console.error(e); }
+    if(o.title){ whoosh(); return anim(T,[{opacity:0,transform:"scale(.9) rotate(-2deg)"},{opacity:1,transform:"scale(1.04) rotate(0)",offset:.6},{opacity:1,transform:"none"}],260,EO).then(()=>new Promise(r=>setTimeout(r,hold-260))); }
+    return new Promise(r=>setTimeout(r,hold));
+  }).then(()=>Promise.all([
+    T?anim(T,[{opacity:1},{opacity:0,transform:`translateX(${30*d}px)`}],160,EO):null,
+    anim(B,[{transform:off(0)},{transform:off(140*d)}],outMs,EIO),
+    anim(A,[{transform:off(0)},{transform:off(140*d)}],outMs,EIO,50)
+  ])).then(()=>{ w.remove(); WIPING=false; });
+}
+function whoosh(){ try{ tone([330,660],"triangle",.06); }catch(e){} }
+/* answer pop: one small word per answer; a streak of 3+ gets a bigger one. Not in speed games (G.quick). */
+const ZOK=["NICE!","YES!","POW!","BAM!","GOT IT!","ZAP!"], ZNO=["OOPS!","NOT QUITE","UH-OH"];
+function zap(ok){
+  if(!G||G.quick) return;
+  G.combo = ok ? (G.combo||0)+1 : 0;
+  const combo=ok&&G.combo>=3, txt=combo?G.combo+" IN A ROW!":ok?ZOK[Math.random()*ZOK.length|0]:ZNO[Math.random()*ZNO.length|0];
+  document.querySelectorAll(".zap").forEach(z=>z.remove());
+  const z=$("div",{class:"zap "+(combo?"combo":ok?"ok":"no"),"aria-hidden":"true",style:"--r:"+((Math.random()*10-5)|0)+"deg"},txt);
+  document.body.append(z); setTimeout(()=>z.remove(),760);
+}
 let NAV=null, LASTTAB=null, OPENSHEET=null;
 /* play the sheet's exit, then do what closing means (re-render home, or just remove it) */
 function closeSheet(m, after){
@@ -1009,10 +1155,15 @@ function study(it){
 let G=null;
 function play(id){
   const g=GAMES.find(x=>x.id===id);
+  wipe(()=>playNow(id),{dir:1,title:g.name,id,kicker:"Ready? Go!"});
+}
+function goHome(){ wipe(()=>{ if(G&&G.stop) G.stop(); G=null; NAV="back"; home(); scrollTo(0,0); },{dir:-1}); }
+function playNow(id){
+  const g=GAMES.find(x=>x.id===id);
   G={id, name:g.name, right:0, total:0, results:[]};
   if(!g.lab){ S.lastGame=id; save(); } UI.snd=false; UI.range=false;
   app.innerHTML="";
-  G.bar=$("div",{class:"bar"},$("button",{class:"back",onclick:()=>{G.stop&&G.stop(); G=null; NAV="back"; home(); scrollTo(0,0);}},"← Games"),$("h2",{class:"gtitle"},$("span",{class:"gbadge"},icon(id)),g.name));
+  G.bar=$("div",{class:"bar"},$("button",{class:"back",onclick:goHome},"← Games"),$("h2",{class:"gtitle"},$("span",{class:"gbadge"},icon(id)),g.name));
   G.stage=txStage($("div",{class:"stage"}));
   app.append(G.bar,$("p",{class:"ghow"},g.how),G.stage);
   tx([G.bar, G.bar.nextSibling], "fwd", 30);
@@ -1021,21 +1172,21 @@ function play(id){
 }
 function pips(n){ G.pipEl=$("div",{class:"pips","aria-hidden":"true"},Array.from({length:n},()=>$("span",{class:"pip"}))); G.bar.append(G.pipEl); }
 function setPip(i,state){ const p=G.pipEl&&G.pipEl.children[i]; if(p) p.className="pip "+state; }
-function record(item, ok){ bump(item.n, ok); G.total++; if(ok) G.right++; ok?ding():buzz(); }
+function record(item, ok){ bump(item.n, ok); G.total++; if(ok) G.right++; ok?ding():buzz(); zap(ok); }
 function qPanel(item){ return $("div",{class:"qpanel"},$("span",{class:"qnum"},"Q. "+item.n),$("p",{class:"qtext"},item.q)); }
 function nextBtn(label, fn){ const b=$("button",{class:"btn vi",onclick:fn},label); setTimeout(()=>b.focus(),30); return b; }
 function finish(){
   const r=G.right, t=G.total, pct=t?r/t:0;
   const word = pct===1?"PERFECT!":pct>=.8?"POW!":pct>=.5?"NICE!":"KEEP GOING!";
   G.stage.innerHTML=""; if(G.pipEl) G.pipEl.remove();
-  G.stage.append($("div",{class:"end pop"},
+  G.stage.append($("div",{class:"end slam"},
     $("div",{class:"pow"},word),
     $("div",{class:"bigscore"},`${r} / ${t}`),
     G.note?$("p",{class:"endline"},G.note):null,
     $("p",{class:"endline"}, r?`+${r} star${r===1?"":"s"} · ${S.stars} total`:"Every try counts. Run it again!"),
     $("div",{class:"actions",style:"justify-content:center"},
       nextBtn("Play again",()=>play(G.id)),
-      $("button",{class:"btn alt",onclick:()=>{G=null;NAV="back";home();scrollTo(0,0);}},"Pick another game"))));
+      $("button",{class:"btn alt",onclick:goHome},"Pick another game"))));
   if(pct>=.5){ confetti(); fanfare(); }
 }
 
@@ -2094,6 +2245,7 @@ function Duel(){
 }
 
 home();
+intro();
 </script>
 
 <script>
