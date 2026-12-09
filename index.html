@@ -1021,8 +1021,10 @@ const TK={
   burst(w){ const mk=(f,dl,r)=>{ const s=starSVG(f); s.setAttribute("class","tstar"); w.append(s);
       return [s,{transform:`scale(.12) rotate(${-r}deg)`,opacity:1},{transform:"scale(1) rotate(0deg)",opacity:1},{transform:`scale(.06) rotate(${r}deg)`,opacity:1},dl]; };
     return [mk("var(--yellow)",0,70), mk("var(--red)",110,45)]; },
-  keys(w){ const bg=o=>`background:repeating-linear-gradient(90deg,var(--paper-hi) 0 92px,var(--ink) 92px 98px) ${o}px 0;border-block:5px solid var(--ink)`;
-    return [0,1,2,3].map(i=>{ const s=i%2?1:-1; return [tp(w,`top:${i*25-1}%;height:27%;${bg(i*31)}`),`translateX(${105*s}%)`,"translateX(0)",`translateX(${-105*s}%)`,i*80]; }); },
+  keys(w){ // four rows of keycaps with a shaded lip; one key per row is lit, like the home-row hints
+    const lit=[["var(--yellow)",3],["var(--magenta)",1],["var(--violet-lt)",2],["var(--good-lt)",7]];
+    const bg=(o,c,k)=>`background:repeating-linear-gradient(90deg,transparent 0 92px,var(--ink) 92px 98px) ${o}px 0,linear-gradient(180deg,transparent 0 80%,rgba(17,16,13,.16) 80%),linear-gradient(90deg,transparent ${k*98+o}px,${c} ${k*98+o}px ${k*98+o+92}px,transparent ${k*98+o+92}px),var(--paper-hi);border-block:5px solid var(--ink)`;
+    return [0,1,2,3].map(i=>{ const s=i%2?1:-1; return [tp(w,`top:${i*25-1}%;height:27%;${bg(i*31,lit[i][0],lit[i][1])}`),`translateX(${105*s}%)`,"translateX(0)",`translateX(${-105*s}%)`,i*80]; }); },
   blinds(w){ return Array.from({length:8},(_,i)=>[tp(w,`top:${i*12.5-.3}%;height:13.1%;transform-origin:50% 0;background:${i%2?"var(--violet)":"var(--violet-dk)"};border-bottom:3px solid var(--ink)`),
     "perspective(900px) rotateX(-92deg)","perspective(900px) rotateX(0deg)","perspective(900px) rotateX(92deg)",i*55]); },
   drop(w){ const c=["var(--yellow)","var(--violet)","var(--yellow)"], d=[0,130,65];
@@ -1056,7 +1058,7 @@ const TK={
         {transform:"scale(.35) rotate(-18deg)",opacity:0},{transform:"scale(1.03) rotate(0deg)",opacity:1},{transform:"scale(.35) rotate(18deg)",opacity:0},(r+c)*50]); }
     return out; },
   bands(w){ const c=["var(--yellow)","var(--magenta)","var(--violet-lt)","var(--good-lt)","var(--violet)"];
-    return c.map((b,i)=>[tp(w,`top:${i*20-.3}%;height:20.6%;background:${b};border-bottom:4px solid var(--ink)`),"scaleX(.04)","scaleX(1)","scaleX(.04)",Math.abs(i-2)*90]); },
+    return c.map((b,i)=>[tp(w,`top:${i*20-.3}%;height:20.6%;background:${HT}${b};border-bottom:4px solid var(--ink)`),"scaleX(.04)","scaleX(1)","scaleX(.04)",Math.abs(i-2)*90]); },
   rain(w){ // fat comic raindrops: columns with round heads, lit on one side
     const d=[120,0,200,60,250,30,160,90,220];
     return d.map((dl,i)=>[tp(w,`left:${i*100/9-.3}%;width:${100/9+.7}%;top:-14%;bottom:-14%;border-radius:0 0 999px 999px;background:linear-gradient(90deg,transparent 22%,rgba(255,255,255,.35) 22% 30%,transparent 30%),${HT}${i%2?"var(--steel)":"var(--steel-dk)"};border:3px solid var(--ink);border-top:0`),
@@ -1090,6 +1092,8 @@ function wipe(swap, o){
     ...P.map(p=>anim(p[0],[f(p[2]),f(o.back?p[1]:p[3])],outMs,EIO,(T?120:0)+p[4]*(q?.7:1)))
   ])).then(end,e=>{ console.error(e); end(); });
 }
+/* Escape closes the top sheet, same as tapping outside it (keyboards are common here: the typing games) */
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; const ms=document.querySelectorAll(".modal"), m=ms[ms.length-1]; if(m){ e.preventDefault(); m.click(); } });
 function whoosh(){ try{ tone([330,660],"triangle",.06); }catch(e){} }
 /* answer pop: one small word per answer; a streak of 3+ gets a bigger one. Not in speed games (G.quick). */
 const ZOK=["NICE!","YES!","POW!","BAM!","GOT IT!","ZAP!"], ZNO=["OOPS!","NOT QUITE","UH-OH"];
@@ -1234,6 +1238,8 @@ function play(id){
   wipe(()=>{ stopConfetti(); if(G&&G.stop) G.stop(); playNow(id); }, again?{kind:TXK[id],quick:true}:{kind:TXK[id],title:g.name,id,kicker:"Ready? Go!"});
 }
 function goHome(){ wipe(()=>{ stopConfetti(); if(G&&G.stop) G.stop(); G=null; NAV="back"; home(); scrollTo(0,0); },{kind:G&&TXK[G.id],back:true}); }
+/* a game's own timer: it only fires if that game is still the one on screen */
+function later(fn, ms){ const me=G; return setTimeout(()=>{ if(G===me&&me) fn(); },ms); }
 function playNow(id){
   const g=GAMES.find(x=>x.id===id);
   G={id, name:g.name, right:0, total:0, results:[]};
@@ -1483,7 +1489,7 @@ function Blitz(){
       b.addEventListener("click",()=>{
         if(locked) return; locked=true; const ok=o.n===item.n; record(item,ok); sc.textContent=G.right;
         b.classList.add(ok?"ok":"no"); if(!ok) [...box.children][opts.indexOf(item)].classList.add("ok");
-        setTimeout(q, ok?380:1300);
+        later(q, ok?380:1300);
       }); return b; }));
     G.stage.replaceChildren(head, box);
   }
@@ -1703,17 +1709,17 @@ function fight(f){
       arena.classList.remove("quake"); void arena.offsetWidth; arena.classList.add("quake");
       tone([196,147,98],"sawtooth",.06); setTimeout(()=>tone([880,1175],"square",.06),120);
       if(extra){ const n=$("div",{class:"msg ok"},extra); card.append(n); }
-      if(hp<=0){ over=true; setTimeout(win,900); } else setTimeout(next, extra?1300:850);
+      if(hp<=0){ over=true; later(win,900); } else later(next, extra?1300:850);
     } else {
       over=true; bump(item.n,false); G.total++;
       tone([392,330,262],"sine",.22);
       wrap.classList.add("fading");
-      setTimeout(()=>rest(item),1500);
+      later(()=>rest(item),1500);
     }
   }
   function win(){
     art.classList.add("flee"); S.beaten[f.id]=(S.beaten[f.id]||0)+1; save();
-    setTimeout(()=>{ G.note=`${f.name} runs off! ${G.right} giant blows.`; G.pipEl=null; finish(); },900);
+    later(()=>{ G.note=`${f.name} runs off! ${G.right} giant blows.`; G.pipEl=null; finish(); },900);
   }
   function rest(item){
     G.stage.replaceChildren($("div",{class:"rest"},
@@ -1820,7 +1826,7 @@ function WordRain(){
       raf=requestAnimationFrame(frame);
     }
     function land(){ const d=cur; cur=null; d.classList.add("landed"); setTimeout(()=>d.remove(),500);
-      words[wi].s.classList.add("miss"); missed++; speed=Math.max(.5,speed*.88); tone([330,262],"sine",.08); setTimeout(spawn,350); }
+      words[wi].s.classList.add("miss"); missed++; speed=Math.max(.5,speed*.88); tone([330,262],"sine",.08); later(spawn,350); }
     function catchIt(){ const d=cur; cur=null; d.classList.add("caught"); setTimeout(()=>d.remove(),300);
       words[wi].s.classList.add("got"); speed=Math.min(2.6,speed*1.04); tone([784,1047],"square",.04); spawn(); }
     function feed(ch){
@@ -1986,7 +1992,7 @@ function Gauntlet(){
             if(next===words.length){ done=true; bump(item.n,slips===0); ding(); far=Math.max(far,n);
               if(n>best && n>(recs[name]||0)){ recs[name]=n; save(); }
               msg.className="msg ok"; msg.textContent = slips? "Q"+n+" cleared!" : "Q"+n+" clean!";
-              setTimeout(()=>{ n++; q(); }, 650); }
+              later(()=>{ n++; q(); }, 650); }
           } else {
             slips++; buzz(); shake(b); slipEl.children[slips-1].classList.add("gone");
             msg.className="msg no"; msg.textContent = c.real ? "Not that one yet." : "That word isn't in this answer!";
