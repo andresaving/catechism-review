@@ -1037,25 +1037,16 @@ const TK={
     return d.map((dl,i)=>[tp(w,`top:${i*10-.2}%;height:10.5%;background:${i%2?"var(--paper-hi)":"var(--yellow)"};border-bottom:3px solid var(--ink)`),"translateX(112%)","translateX(0)","translateX(-112%)",dl]); },
   chevrons(w){ const cp="polygon(0 0,86% 0,100% 50%,86% 100%,0 100%,7% 50%)";
     return ["var(--ink)","var(--red)",HT+"var(--yellow)"].map((b,i)=>[tp(w,`left:-32%;right:-32%;clip-path:${cp};background:${b}`),"translateX(-125%)","translateX(0)","translateX(125%)",i*110]); },
-  lanes(w){ const d=[70,0,140];
-    return d.map((dl,i)=>[tp(w,`left:${i*33.33-.5}%;width:34.4%;background:linear-gradient(90deg,transparent calc(50% - 4px),var(--paper-hi) calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)) 0 0/100% 90px,var(--steel-dk);border-inline:5px solid var(--ink)`),
-      "translateY(112%)","translateY(0)","translateY(-112%)",dl]); },
-  doors(w){ return [["left:-3%;right:49%","var(--violet)",-1],["left:49%;right:-3%","var(--magenta)",1]]
-    .map(([pos,b,s])=>[tp(w,`${pos};background:${HT}${b};border-inline:6px solid var(--ink)`),`translateX(${103*s}%)`,"translateX(0)",`translateX(${103*s}%)`,0]); },
-  flip(w){ return [[tp(w,`transform-origin:0 50%;backface-visibility:hidden;background:${HT}var(--magenta);border-right:8px solid var(--ink)`),
-    "perspective(1400px) rotateY(-96deg)","perspective(1400px) rotateY(0deg)","perspective(1400px) rotateY(96deg)",0]]; },
-  lens(w){ // a magnifying glass: an ink rim just ahead of a mint lens
-    return [["var(--ink)",14],[HT+"var(--good-lt)",0]].map(([b,rim])=>[tp(w,`background:${b}`),
-      {clipPath:`circle(${rim}px at 72% 30%)`},{clipPath:`circle(calc(110% + ${rim}px) at 72% 30%)`},{clipPath:`circle(${rim}px at 28% 72%)`},0]); },
-  tiles(w){ const C=6,R=4, black=[3,8,14,21], out=[];
-    for(let r=0;r<R;r++) for(let c=0;c<C;c++){ const k=r*C+c;
-      out.push([tp(w,`left:${c*100/C}%;top:${r*100/R}%;width:${100/C+.4}%;height:${100/R+.6}%;background:${black.includes(k)?"var(--ink)":"var(--paper-hi)"};border:3px solid var(--ink)`),
-        {transform:"scale(.35) rotate(-18deg)",opacity:0},{transform:"scale(1.03) rotate(0deg)",opacity:1},{transform:"scale(.35) rotate(18deg)",opacity:0},(r+c)*50]); }
-    return out; },
-  bands(w){ const c=["var(--yellow)","var(--magenta)","var(--violet-lt)","var(--good-lt)","var(--violet)"];
-    return c.map((b,i)=>[tp(w,`top:${i*20-.3}%;height:20.6%;background:${b};border-bottom:4px solid var(--ink)`),"scaleX(.04)","scaleX(1)","scaleX(.04)",Math.abs(i-2)*90]); },
-  rain(w){ const d=[120,0,200,60,250,30,160,90,220];
-    return d.map((dl,i)=>[tp(w,`left:${i*100/9-.3}%;width:${100/9+.7}%;background:${i%2?"var(--steel)":"var(--steel-dk)"};border-inline:3px solid var(--ink)`),"translateY(-112%)","translateY(0)","translateY(112%)",dl]); },
+  lanes(w){ // road lanes rush up; the dashed markings run faster than the asphalt
+    const d=[70,0,140], out=[];
+    d.forEach((dl,i)=>{ const x=i*33.33;
+      out.push([tp(w,`left:${x-.5}%;width:34.4%;background:${HT}var(--steel-dk);border-inline:5px solid var(--ink)`),"translateY(112%)","translateY(0)","translateY(-112%)",dl]);
+      if(i) out.push([tp(w,`left:calc(${x}% - 4px);width:8px;top:-40%;bottom:-40%;background:repeating-linear-gradient(180deg,var(--yellow) 0 56px,transparent 56px 104px)`),"translateY(190%)","translateY(0)","translateY(-190%)",dl+30]);
+    }); return out; },
+  rain(w){ // fat comic raindrops: columns with round heads, lit on one side
+    const d=[120,0,200,60,250,30,160,90,220];
+    return d.map((dl,i)=>[tp(w,`left:${i*100/9-.3}%;width:${100/9+.7}%;top:-14%;bottom:-14%;border-radius:0 0 999px 999px;background:linear-gradient(90deg,transparent 22%,rgba(255,255,255,.35) 22% 30%,transparent 30%),${HT}${i%2?"var(--steel)":"var(--steel-dk)"};border:3px solid var(--ink);border-top:0`),
+      "translateY(-118%)","translateY(0)","translateY(118%)",dl]); },
   spin(w){ return [[tp(w,`left:50%;top:50%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;inset:auto;background:${HT}var(--violet-lt);border:8px solid var(--ink)`),
     "rotate(-200deg) scale(.06)","rotate(0deg) scale(1)","rotate(200deg) scale(.06)",0]]; },
   checker(w){ return [[tp(w,`left:-2%;right:-2%;background:repeating-conic-gradient(var(--ink) 0 25%,var(--paper-hi) 0 50%) 0 0/72px 72px;border-inline:8px solid var(--red)`),
