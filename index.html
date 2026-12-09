@@ -1010,7 +1010,7 @@ function intro(){
 /* screen transitions: every game has its own kind. cover, swap, reveal.
    Each kind returns pieces [el, from, cover, gone, delay]: cover animates from->cover, reveal cover->gone.
    Going home plays the game's own kind backwards (gone->cover, cover->from): you leave the way you came in. */
-let WIPING=false;
+let WIPING=false, wipeDone=Promise.resolve(); // wipeDone settles when the curtain is off the screen
 const TXK={battle:"burst",typeit:"keys",memtype:"blinds",drop:"drop",fill:"pour",match:"diag",build:"bricks",blitz:"speed",
   gauntlet:"chevrons",run:"lanes",duel:"doors",flip:"flip",swap:"lens",cross:"tiles",keypath:"bands",rain:"rain",first:"spin",race:"checker"};
 const HT="radial-gradient(rgba(17,16,13,.16) 1.2px,transparent 1.7px) 0 0/9px 9px,";
@@ -1043,6 +1043,20 @@ const TK={
       out.push([tp(w,`left:${x-.5}%;width:34.4%;background:${HT}var(--steel-dk);border-inline:5px solid var(--ink)`),"translateY(112%)","translateY(0)","translateY(-112%)",dl]);
       if(i) out.push([tp(w,`left:calc(${x}% - 4px);width:8px;top:-40%;bottom:-40%;background:repeating-linear-gradient(180deg,var(--yellow) 0 56px,transparent 56px 104px)`),"translateY(190%)","translateY(0)","translateY(-190%)",dl+30]);
     }); return out; },
+  doors(w){ return [["left:-3%;right:49%","var(--violet)",-1],["left:49%;right:-3%","var(--magenta)",1]]
+    .map(([pos,b,s])=>[tp(w,`${pos};background:${HT}${b};border-inline:6px solid var(--ink)`),`translateX(${103*s}%)`,"translateX(0)",`translateX(${103*s}%)`,0]); },
+  flip(w){ return [[tp(w,`transform-origin:0 50%;backface-visibility:hidden;background:${HT}var(--magenta);border-right:8px solid var(--ink)`),
+    "perspective(1400px) rotateY(-96deg)","perspective(1400px) rotateY(0deg)","perspective(1400px) rotateY(96deg)",0]]; },
+  lens(w){ // a magnifying glass: an ink rim just ahead of a mint lens
+    return [["var(--ink)",14],[HT+"var(--good-lt)",0]].map(([b,rim])=>[tp(w,`background:${b}`),
+      {clipPath:`circle(${rim}px at 72% 30%)`},{clipPath:`circle(calc(110% + ${rim}px) at 72% 30%)`},{clipPath:`circle(${rim}px at 28% 72%)`},0]); },
+  tiles(w){ const C=6,R=4, black=[3,8,14,21], out=[];
+    for(let r=0;r<R;r++) for(let c=0;c<C;c++){ const k=r*C+c;
+      out.push([tp(w,`left:${c*100/C}%;top:${r*100/R}%;width:${100/C+.4}%;height:${100/R+.6}%;background:${black.includes(k)?"var(--ink)":"var(--paper-hi)"};border:3px solid var(--ink)`),
+        {transform:"scale(.35) rotate(-18deg)",opacity:0},{transform:"scale(1.03) rotate(0deg)",opacity:1},{transform:"scale(.35) rotate(18deg)",opacity:0},(r+c)*50]); }
+    return out; },
+  bands(w){ const c=["var(--yellow)","var(--magenta)","var(--violet-lt)","var(--good-lt)","var(--violet)"];
+    return c.map((b,i)=>[tp(w,`top:${i*20-.3}%;height:20.6%;background:${b};border-bottom:4px solid var(--ink)`),"scaleX(.04)","scaleX(1)","scaleX(.04)",Math.abs(i-2)*90]); },
   rain(w){ // fat comic raindrops: columns with round heads, lit on one side
     const d=[120,0,200,60,250,30,160,90,220];
     return d.map((dl,i)=>[tp(w,`left:${i*100/9-.3}%;width:${100/9+.7}%;top:-14%;bottom:-14%;border-radius:0 0 999px 999px;background:linear-gradient(90deg,transparent 22%,rgba(255,255,255,.35) 22% 30%,transparent 30%),${HT}${i%2?"var(--steel)":"var(--steel-dk)"};border:3px solid var(--ink);border-top:0`),
@@ -1057,11 +1071,13 @@ function wipe(swap, o){
   o=o||{};
   if(WIPING) return;
   if(RM()||!Element.prototype.animate){ swap(); return; }
-  WIPING=true;
   const w=$("div",{class:"wipe","aria-hidden":"true"});
+  let P; try{ P=(TK[o.kind]||TK.panels)(w); }catch(e){ console.error(e); swap(); return; } // a broken curtain never blocks the screen change
+  WIPING=true; let open; wipeDone=new Promise(r=>open=r);
+  const end=()=>{ w.remove(); WIPING=false; open(); };
   document.body.append(w);
-  const P=(TK[o.kind]||TK.panels)(w), f=v=>typeof v==="string"?{transform:v}:v;
-  const T=o.title ? $("div",{class:"wt"+(o.kind==="checker"?" card":"")}, o.id?icon(o.id):null, $("b",{},o.title), o.kicker?$("small",{},o.kicker):null) : null;
+  const f=v=>typeof v==="string"?{transform:v}:v;
+  const T=o.title ? $("div",{class:"wt"+(o.kind==="checker"||o.kind==="tiles"?" card":"")}, o.id?icon(o.id):null, $("b",{},o.title), o.kicker?$("small",{},o.kicker):null) : null;
   if(T) w.append(T);
   const q=o.quick||o.back, inMs=q?400:560, outMs=q?440:600, hold=o.title?1000:120;
   P.forEach(p=>{ const s=f(o.back?p[3]:p[1]); Object.assign(p[0].style, s.clipPath?{clipPath:s.clipPath,webkitClipPath:s.clipPath}:{}, s.transform?{transform:s.transform}:{}, s.opacity!=null?{opacity:s.opacity}:{}); });
@@ -1072,7 +1088,7 @@ function wipe(swap, o){
   }).then(()=>Promise.all([
     T?anim(T,[{opacity:1},{opacity:0,transform:"scale(1.06)"}],220,EO):null,
     ...P.map(p=>anim(p[0],[f(p[2]),f(o.back?p[1]:p[3])],outMs,EIO,(T?120:0)+p[4]*(q?.7:1)))
-  ])).then(()=>{ w.remove(); WIPING=false; });
+  ])).then(end,e=>{ console.error(e); end(); });
 }
 function whoosh(){ try{ tone([330,660],"triangle",.06); }catch(e){} }
 /* answer pop: one small word per answer; a streak of 3+ gets a bigger one. Not in speed games (G.quick). */
@@ -1453,7 +1469,8 @@ function Blitz(){
   const tEl=$("div",{class:"timer",role:"timer","aria-live":"off"},"60"), sc=$("div",{class:"score"},"0");
   G.bar.append(sc,tEl);
   G.stop=()=>clearInterval(timer);
-  timer=setInterval(()=>{ left--; tEl.textContent=left; tEl.classList.toggle("low",left<=10); if(left<=0){ clearInterval(timer); sc.remove(); tEl.remove(); finish(); } },1000);
+  const me=G; wipeDone.then(()=>{ if(G!==me||timer) return; // the clock waits for the title card to clear
+  timer=setInterval(()=>{ left--; tEl.textContent=left; tEl.classList.toggle("low",left<=10); if(left<=0){ clearInterval(timer); sc.remove(); tEl.remove(); finish(); } },1000); });
   function q(){
     if(left<=0) return; locked=false;
     const item=pick(1)[0], flip=Math.random()<.4, wrong=others(item,3);
