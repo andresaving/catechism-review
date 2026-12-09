@@ -513,7 +513,7 @@ h1 .v{color:var(--violet)}
 @keyframes e-score{0%{opacity:0;transform:translateY(12px) rotate(1.5deg) scale(.92)}100%{transform:rotate(1.5deg)}}
 
 /* answer pop: a small comic word by the top bar, never over the question */
-.zap{position:fixed;z-index:70;right:max(18px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));pointer-events:none;
+.zap{position:fixed;z-index:70;right:max(18px,env(safe-area-inset-right,0px));top:calc(76px + env(safe-area-inset-top,0px));pointer-events:none;
   font-family:var(--f-display);font-size:34px;line-height:1;padding:8px 16px 4px;border:var(--bd) solid var(--ink);box-shadow:var(--sh-sm);
   animation:z-pop .7s var(--ease-out) forwards}
 .zap.ok{background:var(--yellow);color:var(--ink)}
@@ -528,6 +528,19 @@ h1 .v{color:var(--violet)}
   @keyframes z-fade{0%{opacity:0}20%,75%{opacity:1}100%{opacity:0}}
 }
 
+/* boss: fight intro (ring spins in, foe rises, tag drops, health fills) */
+.arena.enter .ring{animation:b-ring .6s var(--ease-out) both}
+.arena.enter .enemy{animation:b-rise .55s var(--ease-out) .12s both}
+.arena.enter .foetag{animation:b-tag .4s var(--ease-out) .34s both}
+.arena.enter .seg{animation:b-seg .28s var(--ease-out) both;animation-delay:calc(.46s + var(--i,0) * 50ms)}
+@keyframes b-ring{from{opacity:0;transform:scale(.9) rotate(-90deg)}}
+@keyframes b-rise{from{opacity:0;transform:translateY(48px) scale(.92)}}
+@keyframes b-tag{0%{opacity:0;transform:translateY(-22px) rotate(-4deg)}70%{opacity:1;transform:translateY(2px)}100%{transform:none}}
+@keyframes b-seg{from{opacity:0;transform:skewX(-14deg) scale(.6)}}
+.enemy.flee{transition-timing-function:var(--ease-in-out)}
+/* each new question: the number stamps on as the panel rises */
+.qpanel .qnum{animation:q-stamp .36s var(--ease-out) .12s both}
+@keyframes q-stamp{0%{opacity:0;transform:scale(1.5) rotate(-8deg)}100%{opacity:1}}
 /* ---------- home v2: one calm screen ---------- */
 .top2{display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:relative}
 .top2 h1{font-family:var(--f-display);font-weight:400;font-size:40px;letter-spacing:.02em;line-height:1;margin:0}
@@ -916,11 +929,12 @@ function say(text){ voStop(); try{ if(canSpeak) speechSynthesis.cancel(); }catch
 function hearBtn(text){ return (canSpeak||VMAP[text]) ? $("button",{class:"hear",onclick:()=>say(text)},icon("hear"),"Hear it") : null; }
 
 const fx=document.getElementById("fx"), ctx=fx.getContext("2d");
+let CONF=0; function stopConfetti(){ CONF++; ctx.clearRect(0,0,fx.width,fx.height); }
 function confetti(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const W=fx.width=innerWidth*devicePixelRatio, H=fx.height=innerHeight*devicePixelRatio, cols=["#f2cf1d","#6b5ca5","#d44d8a","#11100d","#f8f5eb"];
   const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.2,y:H*.35,vx:(Math.random()-.5)*28*devicePixelRatio,vy:(-Math.random()*22-6)*devicePixelRatio,s:(6+Math.random()*10)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
-  let t=0; (function f(){ ctx.clearRect(0,0,W,H); t++;
+  const gen=++CONF; let t=0; (function f(){ if(gen!==CONF) return; ctx.clearRect(0,0,W,H); t++;
     ps.forEach(p=>{p.vy+=.9*devicePixelRatio; p.x+=p.vx; p.y+=p.vy; p.vx*=.985; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66); ctx.restore();});
     if(t<110) requestAnimationFrame(f); else ctx.clearRect(0,0,W,H); })();
 }
@@ -1155,9 +1169,10 @@ function study(it){
 let G=null;
 function play(id){
   const g=GAMES.find(x=>x.id===id);
-  wipe(()=>playNow(id),{dir:1,title:g.name,id,kicker:"Ready? Go!"});
+  const again=G&&G.id===id; // a replay gets the quick wipe, not the title card again
+  wipe(()=>{ stopConfetti(); if(G&&G.stop) G.stop(); playNow(id); }, again?{dir:1}:{dir:1,title:g.name,id,kicker:"Ready? Go!"});
 }
-function goHome(){ wipe(()=>{ if(G&&G.stop) G.stop(); G=null; NAV="back"; home(); scrollTo(0,0); },{dir:-1}); }
+function goHome(){ wipe(()=>{ stopConfetti(); if(G&&G.stop) G.stop(); G=null; NAV="back"; home(); scrollTo(0,0); },{dir:-1}); }
 function playNow(id){
   const g=GAMES.find(x=>x.id===id);
   G={id, name:g.name, right:0, total:0, results:[]};
@@ -1589,6 +1604,9 @@ function fight(f){
   const card=txStage($("div",{class:"stage"}));
   const wrap=$("div",{class:"battle"},arena,card);
   G.stage.replaceChildren(wrap);
+  if(!RM()){ [].forEach.call(hpBar.children,(sg,k)=>sg.style.setProperty("--i",k)); arena.classList.add("enter");
+    setTimeout(()=>{ if(over) return; boom.textContent="FIGHT!"; boom.classList.remove("go"); void boom.offsetWidth; boom.classList.add("go"); tone([392,523],"square",.05); },560);
+    setTimeout(()=>arena.classList.remove("enter"),1300); }
   const used=new Set();
   function next(){
     if(over) return;
@@ -2199,7 +2217,7 @@ function Duel(){
         let next=0;
         const built=$("div",{class:"built"},...parts.map(t=>$("span",{class:"piece ghost","aria-hidden":"true"},t))), bank=$("div",{class:"pieces"}), foot=$("div",{class:"dfoot"});
         const quit=$("button",{class:"dquit","aria-label":"End the duel"},"✕ End");
-        quit.addEventListener("click",()=>{ close(); play("duel"); });
+        quit.addEventListener("click",()=>play("duel")); // the wipe covers the split screen, then G.stop closes it
         const el=$("div",{class:"dside dhalf"+(p?" p2":"")},
           $("div",{class:"dhead"},$("span",{class:"dname"},names[p]),$("span",{class:"dvs"},`${score[p]} – ${score[1-p]}`),quit),
           qPanel(item), built, bank, foot, $("div",{class:"ice"},"FROZEN!"));
