@@ -1027,8 +1027,12 @@ const TK={
     return [0,1,2,3].map(i=>{ const s=i%2?1:-1; return [tp(w,`top:${i*25-1}%;height:27%;${bg(i*31,lit[i][0],lit[i][1])}`),`translateX(${105*s}%)`,"translateX(0)",`translateX(${-105*s}%)`,i*80]; }); },
   blinds(w){ return Array.from({length:8},(_,i)=>[tp(w,`top:${i*12.5-.3}%;height:13.1%;transform-origin:50% 0;background:${i%2?"var(--violet)":"var(--violet-dk)"};border-bottom:3px solid var(--ink)`),
     "perspective(900px) rotateX(-92deg)","perspective(900px) rotateX(0deg)","perspective(900px) rotateX(92deg)",i*55]); },
-  drop(w){ const c=["var(--yellow)","var(--violet)","var(--yellow)"], d=[0,130,65];
-    return c.map((col,i)=>[tp(w,`left:${i*33.33-.5}%;width:34.4%;background:${i%2?"":HT}${col};border-inline:5px solid var(--ink)`),"translateY(-112%)","translateY(0)","translateY(112%)",d[i]]); },
+  drop(w){ // three columns fall; a paper word chip drops ahead of each, like the game's falling words
+    const c=["var(--yellow)","var(--violet)","var(--yellow)"], d=[0,130,65], y=[22,74,30], out=[];
+    c.forEach((col,i)=>{
+      out.push([tp(w,`left:${i*33.33-.5}%;width:34.4%;background:${i%2?"":HT}${col};border-inline:5px solid var(--ink)`),"translateY(-112%)","translateY(0)","translateY(112%)",d[i]+70]);
+      out.push([tp(w,`left:${i*33.33+7}%;width:19.3%;top:${y[i]}%;bottom:auto;height:8%;background:var(--paper-hi);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink)`),"translateY(-1400%) rotate(-7deg)",`translateY(0) rotate(${i%2?2:-2}deg)`,"translateY(1400%) rotate(6deg)",d[i]]);
+    }); return out; },
   pour(w){ return [["var(--violet)",0],[HT+"var(--yellow)",120]].map(([b,dl])=>[tp(w,`top:-22%;bottom:-22%;background:${b};border-radius:50% 50% 50% 50% / 14% 14% 14% 14%;border-block:6px solid var(--ink)`),
     "translateY(105%)","translateY(0)","translateY(-105%)",dl]); },
   diag(w){ return [[`polygon(0 0,101% 0,0 101%)`,"var(--magenta)","-100%,-100%"],[`polygon(100% -1%,100% 100%,-1% 100%)`,HT+"var(--yellow)","100%,100%"]]
