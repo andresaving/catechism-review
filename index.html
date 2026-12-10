@@ -1039,8 +1039,9 @@ const TK={
     .map(([cp,b,t],i)=>[tp(w,`clip-path:${cp};background:${b}`),`translate(${t})`,"translate(0,0)",`translate(${t})`,i*60]); },
   bricks(w){ return [0,1,2,3,4].map(i=>[tp(w,`top:${i*20-.3}%;height:20.6%;background:repeating-linear-gradient(90deg,var(--red) 0 110px,var(--ink) 110px 116px) ${i%2?58:0}px 0;border-bottom:6px solid var(--ink)`),
     "translateY(560%)","translateY(0)","translateY(-560%)",(4-i)*85]); },
-  speed(w){ const d=[60,0,140,30,190,90,10,160,50,120];
-    return d.map((dl,i)=>[tp(w,`top:${i*10-.2}%;height:10.5%;background:${i%2?"var(--paper-hi)":"var(--yellow)"};border-bottom:3px solid var(--ink)`),"translateX(112%)","translateX(0)","translateX(-112%)",dl]); },
+  speed(w){ // speed lines: each streak has a pointed nose and a notched tail, both off-screen when it covers
+    const d=[60,0,140,30,190,90,10,160,50,120], cp="polygon(0 50%,7% 0,100% 0,94% 50%,100% 100%,7% 100%)";
+    return d.map((dl,i)=>[tp(w,`left:-12%;right:-12%;top:${i*10-.2}%;height:10.5%;background:${i%2?"var(--paper-hi)":HT+"var(--yellow)"};border-bottom:3px solid var(--ink);clip-path:${cp};-webkit-clip-path:${cp}`),"translateX(104%)","translateX(0)","translateX(-104%)",dl]); },
   chevrons(w){ const cp="polygon(0 0,86% 0,100% 50%,86% 100%,0 100%,7% 50%)";
     return ["var(--ink)","var(--red)",HT+"var(--yellow)"].map((b,i)=>[tp(w,`left:-32%;right:-32%;clip-path:${cp};background:${b}`),"translateX(-125%)","translateX(0)","translateX(125%)",i*110]); },
   lanes(w){ // road lanes rush up; the dashed markings run faster than the asphalt
